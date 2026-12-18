@@ -41,10 +41,18 @@ public struct NoctaBadgeFile: Codable, Sendable {
 
     enum CodingKeys: String, CodingKey { case updated, badges }
 
+    private struct FailableBadge: Decodable {
+        let value: NoctaBadge?
+        init(from decoder: Decoder) throws {
+            value = try? NoctaBadge(from: decoder)
+        }
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.updated = (try? c.decode(Int64.self, forKey: .updated)) ?? 0
-        self.badges = (try? c.decode([NoctaBadge].self, forKey: .badges)) ?? []
+        let rawBadges = (try? c.decode([FailableBadge].self, forKey: .badges)) ?? []
+        self.badges = rawBadges.compactMap(\.value)
     }
 }
 

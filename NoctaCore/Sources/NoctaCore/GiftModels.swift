@@ -206,11 +206,19 @@ public struct NoctaGiftFile: Codable, Sendable {
 
     enum CodingKeys: String, CodingKey { case updated, premium, owners, stars }
 
+    private struct FailableGift: Decodable {
+        let value: NoctaGiftRecord?
+        init(from decoder: Decoder) throws {
+            value = try? NoctaGiftRecord(from: decoder)
+        }
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.updated = (try? c.decode(Int64.self, forKey: .updated)) ?? 0
         self.premium = (try? c.decode([Int64].self, forKey: .premium)) ?? []
-        self.owners = (try? c.decode([String: [NoctaGiftRecord]].self, forKey: .owners)) ?? [:]
+        let rawOwners = (try? c.decode([String: [FailableGift]].self, forKey: .owners)) ?? [:]
+        self.owners = rawOwners.mapValues { $0.compactMap(\.value) }
         self.stars = (try? c.decode([String: Int64].self, forKey: .stars)) ?? [:]
     }
 

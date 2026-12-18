@@ -102,16 +102,17 @@ public struct NoctaGitHubClient: Sendable {
         guard let url = URL(string: "https://api.github.com/repos/\(NoctaConfig.repo)/contents/\(path)") else {
             throw NoctaGitHubError.badPayload
         }
-        struct Body: Encodable {
-            let message: String
-            let branch: String
-            let content: String
-            let sha: String?
+        var body: [String: Any] = [
+            "message": message,
+            "branch": "main",
+            "content": data.base64EncodedString()
+        ]
+        if let sha, !sha.isEmpty {
+            body["sha"] = sha
         }
-        let body = Body(message: message, branch: "main", content: data.base64EncodedString(), sha: sha)
         var request = URLRequest(url: url)
         request.httpMethod = "PUT"
-        request.httpBody = try JSONEncoder().encode(body)
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
