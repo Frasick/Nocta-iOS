@@ -1,0 +1,41 @@
+name: Nocta
+options:
+  bundleIdPrefix: com.frasick
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+packages:
+  NoctaCore:
+    path: NoctaCore
+targets:
+  Nocta:
+    type: application
+    platform: iOS
+    sources:
+      - path: NoctaApp
+    dependencies:
+      - package: NoctaCore
+        product: NoctaCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.frasick.nocta
+        PRODUCT_NAME: Nocta
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: 5.0
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Nocta
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "Nocta записывает голос для локальной расшифровки."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "Nocta расшифровывает речь на устройстве."
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  Nocta:
+    build:
+      targets:
+        Nocta: all
+    run:
+      config: Debug
