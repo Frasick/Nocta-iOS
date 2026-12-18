@@ -80,7 +80,7 @@ struct BadgesView: View {
             }
             .navigationTitle("Бейджи")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         Task { await badges.refresh(force: true) }
                     } label: {

@@ -70,9 +70,7 @@ struct SettingsView: View {
                                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                                         .fill(NoctaTheme.red)
                                         .frame(width: 30, height: 30)
-                                    Image(systemName: "cat.fill")
-                                        .font(.system(size: 16, weight: .bold))
-                                        .foregroundStyle(.white)
+                                    NoctaCatIcon(size: 30)
                                 }
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("Telegram")

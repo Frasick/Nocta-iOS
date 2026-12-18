@@ -35,7 +35,7 @@ struct GiftsView: View {
             }
             .navigationTitle("Подарки")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
                         Task { await gifts.refresh(force: true) }
                     } label: {

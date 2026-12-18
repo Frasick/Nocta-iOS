@@ -10,7 +10,7 @@ public enum NoctaRemote {
     public static func fetchBest<Value: Decodable & Sendable>(
         _ type: Value.Type,
         mirrors: [String],
-        updated: @escaping (Value) -> Int64
+        updated: @escaping @Sendable (Value) -> Int64
     ) async -> NoctaRemoteSnapshot<Value>? {
         await withTaskGroup(of: NoctaRemoteSnapshot<Value>?.self) { group in
             for mirror in mirrors {
@@ -32,7 +32,7 @@ public enum NoctaRemote {
     public static func fetchSnapshot<Value: Decodable & Sendable>(
         _ type: Value.Type,
         from mirror: String,
-        updated: @escaping (Value) -> Int64
+        updated: @escaping @Sendable (Value) -> Int64
     ) async throws -> NoctaRemoteSnapshot<Value> {
         guard let url = withCacheBuster(mirror) else {
             throw URLError(.badURL)

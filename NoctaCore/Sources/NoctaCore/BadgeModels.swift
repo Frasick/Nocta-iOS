@@ -93,6 +93,9 @@ public struct NoctaHexColor: Hashable, Sendable {
     }
 
     public var hex: String {
-        String(format: "#%02X%02X%02X", Int(red * 255), Int(green * 255), Int(blue * 255))
+        func channel(_ value: Double) -> Int {
+            Int((min(max(value, 0), 1) * 255).rounded())
+        }
+        return String(format: "#%02X%02X%02X", channel(red), channel(green), channel(blue))
     }
 }
