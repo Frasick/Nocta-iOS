@@ -1,0 +1,53 @@
+name: IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project Nocta.xcodeproj \
+            -scheme Nocta \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Nocta.app Payload/
+          zip -qry Nocta-unsigned.ipa Payload
+          ls -lh Nocta-unsigned.ipa
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nocta-unsigned-ipa
+          path: Nocta-unsigned.ipa
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Nocta-unsigned.ipa
+          name: Nocta iOS ${{ github.ref_name }}
+          body: |
+            Неподписанный IPA. Подпиши его своим Apple ID через Sideloadly, AltStore или ESign.
+          draft: false
